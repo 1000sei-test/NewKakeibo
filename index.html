@@ -321,6 +321,27 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text
   </div>
 </div>
 
+<div class="modal-overlay" id="bulk-allow-modal" onclick="if(event.target===this)closeBulkAllow()">
+  <div class="modal-box" style="max-height:88vh;overflow-y:auto">
+    <div class="modal-title" id="ba-title">手当てをまとめて入力</div>
+    <div class="modal-row"><label>種別</label><select id="ba-type" onchange="baCalc()"></select></div>
+    <div class="modal-row"><label>1日分</label><input type="number" inputmode="numeric" pattern="[0-9]*" id="ba-price" placeholder="600" min="0" oninput="baCalc()"></div>
+    <div style="font-size:11px;color:var(--muted);margin:4px 0 8px">もらった日をタップで切替(初期は平日)</div>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button onclick="baPreset('weekday')" style="flex:1;border:none;background:#e8f0ff;color:#4a70a8;font-size:12px;font-weight:700;padding:7px;border-radius:8px;cursor:pointer">平日のみ</button>
+      <button onclick="baPreset('all')" style="flex:1;border:none;background:#e8f0ff;color:#4a70a8;font-size:12px;font-weight:700;padding:7px;border-radius:8px;cursor:pointer">毎日</button>
+      <button onclick="baPreset('none')" style="flex:1;border:none;background:#e5e5ea;font-size:12px;font-weight:700;padding:7px;border-radius:8px;cursor:pointer">クリア</button>
+    </div>
+    <div id="ba-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>
+    <div id="ba-sum" style="margin:12px 0 0;font-weight:700;color:#4a70a8;font-size:14px"></div>
+    <div id="ba-note" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeBulkAllow()">キャンセル</button>
+      <button class="modal-save" onclick="applyBulkAllow()">この種別に反映</button>
+    </div>
+  </div>
+</div>
+
 <!-- 月額変動固定費 名前編集モーダル -->
 <div class="modal-overlay" id="mf-edit-modal" onclick="if(event.target===this)closeMfModalDirect()">
   <div class="modal-box">
@@ -629,7 +650,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text
       <div class="irow" id="sal-bonus-deduct-row" style="display:none"><div class="ilbl" style="font-size:12px;color:#a89880">賞与の控除</div><div class="ictrl" id="sal-bonus-deduct-display" style="color:#c0604a;text-align:right;font-size:14px">¥0</div></div>
     </div>
     <div class="icard">
-      <div class="icard-t">💼 手当て</div>
+      <div class="icard-t" style="display:flex;align-items:center;justify-content:space-between">💼 手当て<button onclick="openBulkAllow()" style="border:none;background:#e8f0ff;color:#4a70a8;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer">📆 まとめて入力</button></div>
       <div id="sal-allowance-rows"></div>
       <div class="irow" style="background:#e8f0ff">
         <div class="ilbl" style="font-size:12px;color:#4a70a8;font-weight:700">手当て合計</div>
@@ -1846,6 +1867,41 @@ function closeModal(e){if(e.target===document.getElementById('edit-modal'))close
 function closeModalDirect(){document.getElementById('edit-modal').classList.remove('show');}
 function saveEdit(){const id=document.getElementById('modal-idx').value;const type=document.getElementById('modal-type').value;const name=document.getElementById('modal-name').value.trim();const amt=parseInt(document.getElementById('modal-amt').value)||0;const day=parseInt(document.getElementById('modal-day').value)||0;const payment=document.getElementById('modal-pay').value;const month=parseInt(document.getElementById('modal-month').value)||1;if(!name||!amt){toast('名前・金額は必須です');return;}const idx=fixed.findIndex(f=>f.id===id);if(idx<0)return;const modalStart=document.getElementById('modal-start').value||'';const modalEnd=document.getElementById('modal-end').value||'';fixed[idx]={...fixed[idx],name,amount:amt,day,payment,start:modalStart,end:modalEnd};if(type==='y')fixed[idx].month=month;sv('kk_fixed',fixed);closeModalDirect();renderFixedLists();toast('更新しました ✓');}
 function autoRegFixed(){/* 固定費は日付なしで管理するため自動登録しない */}
+/* ---- 手当てのまとめて入力（日数×単価を給与タブの月間手当てへ反映） ---- */
+let baDays=new Set();
+function openBulkAllow(){
+  const last=safeLS('kk_bulk_allow','{}');
+  document.getElementById('ba-type').innerHTML=allowanceTypes.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+  if(last.type&&allowanceTypes.some(a=>a.id===last.type))document.getElementById('ba-type').value=last.type;
+  document.getElementById('ba-price').value=last.price||'';
+  document.getElementById('ba-title').textContent=salY+'年'+(salM+1)+'月の手当てをまとめて入力';
+  baPreset('weekday');
+  document.getElementById('bulk-allow-modal').classList.add('show');
+}
+function closeBulkAllow(){document.getElementById('bulk-allow-modal').classList.remove('show');}
+function baPreset(mode){baDays=new Set();const n=new Date(salY,salM+1,0).getDate();for(let d=1;d<=n;d++){const w=new Date(salY,salM,d).getDay();if(mode==='all'||(mode==='weekday'&&w>0&&w<6))baDays.add(d);}baRender();}
+function baToggle(d){if(baDays.has(d))baDays.delete(d);else baDays.add(d);baRender();}
+function baRender(){
+  const n=new Date(salY,salM+1,0).getDate(),first=new Date(salY,salM,1).getDay();
+  let h=['日','月','火','水','木','金','土'].map((w,i)=>`<div style="text-align:center;font-size:10px;color:${i===0?'#c0604a':i===6?'#4a70a8':'var(--muted)'}">${w}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div></div>';
+  for(let d=1;d<=n;d++){const on=baDays.has(d);h+=`<button onclick="baToggle(${d})" style="border:none;border-radius:8px;padding:9px 0;font-size:13px;font-weight:700;cursor:pointer;background:${on?'#4a70a8':'#eee6da'};color:${on?'#fff':'var(--text)'}">${d}</button>`;}
+  document.getElementById('ba-grid').innerHTML=h;baCalc();
+}
+function baCalc(){
+  const p=parseInt(document.getElementById('ba-price').value)||0,t=p*baDays.size,type=document.getElementById('ba-type').value;
+  document.getElementById('ba-sum').textContent=baDays.size+'日 × ¥'+p.toLocaleString()+' = ¥'+t.toLocaleString();
+  const cur=parseInt((document.getElementById('sat_'+type)||{}).value)||0;
+  document.getElementById('ba-note').textContent='この種別の月間手当てを ¥'+cur.toLocaleString()+' → ¥'+t.toLocaleString()+' に置き換えます（反映後は「保存する」で確定）';
+}
+function applyBulkAllow(){
+  const type=document.getElementById('ba-type').value,price=parseInt(document.getElementById('ba-price').value)||0,el=document.getElementById('sat_'+type);
+  if(!price){toast('1日分の金額を入力してください');return;}
+  if(!el)return;
+  el.value=price*baDays.size;sv('kk_bulk_allow',{type,price});calcSalary();closeBulkAllow();
+  toast('反映しました。「保存する」で確定してください');
+}
+
 /* ---- 固定費のその月だけの調整（払わない・増減・臨時追加） ---- */
 function adjItems(){return fixed.filter(f=>isFixedActive(f,anaY,anaM)&&(f.type==='m'||(f.type==='y'&&f.month===(anaM+1))));}
 function renderAdjModal(){
@@ -2285,7 +2341,7 @@ if(window.visualViewport){
   });
 }
 /* iOSでキーボード開閉後にWKWebViewの表示領域がズレて上部に隙間ができる問題への対策 */
-const APP_VERSION='2026-09-29-14'; // 変更のたびにこの値を書き換える(バナー表示のトリガー)
+const APP_VERSION='2026-09-29-15'; // 変更のたびにこの値を書き換える(バナー表示のトリガー)
 function showUpdateBanner(){
   const bar=document.getElementById('update-bar');if(!bar)return;
   bar.hidden=false;
