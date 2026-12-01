@@ -874,18 +874,6 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text
     <div class="irow"><div class="ilbl" style="font-size:12px;color:var(--muted)">内訳の親（任意）</div><select class="ictrl" id="i-group-under" style="font-size:13px"></select></div>
     <div class="irow"><div class="ilbl">支払い</div><select class="ictrl" id="i-pay"></select></div>
     <div class="irow"><div class="ilbl">金額</div><input class="ictrl" type="number" inputmode="numeric" pattern="[0-9]*" id="i-amt" placeholder="0" min="0" oninput="calcRealAmt();checkSaveBtn()"><button onclick="openCalc('i-amt',()=>{calcRealAmt();checkSaveBtn();})" style="border:1px solid var(--border);background:var(--bg);border-radius:8px;font-size:15px;cursor:pointer;padding:5px 8px;color:#a89880;flex-shrink:0">🧮</button></div>
-    <div class="irow allowance-row">
-      <div class="ilbl" style="color:#4a70a8;font-size:13px">💼 手当て</div>
-      <select class="ictrl" id="i-allowance-type" style="color:#4a70a8;max-width:110px" onchange="calcRealAmt()"></select>
-      <input class="ictrl" type="number" inputmode="numeric" pattern="[0-9]*" id="i-allowance" placeholder="0" min="0" oninput="calcRealAmt();checkSaveBtn()" style="color:#4a70a8;max-width:90px">
-      <button onclick="openCalc('i-allowance',()=>{calcRealAmt();checkSaveBtn();})" style="border:1px solid var(--border);background:var(--bg);border-radius:8px;font-size:15px;cursor:pointer;padding:5px 8px;color:#a89880;flex-shrink:0">🧮</button>
-    </div>
-    <div class="irow deduction-row">
-      <div class="ilbl" style="color:#6a9e7a;font-size:13px">↩ 差し引き</div>
-      <select class="ictrl" id="i-discount-type" style="color:#6a9e7a;max-width:110px" onchange="calcRealAmt()"></select>
-      <input class="ictrl" type="number" inputmode="numeric" pattern="[0-9]*" id="i-discount" placeholder="0" min="0" oninput="calcRealAmt();checkSaveBtn()" style="color:#6a9e7a;max-width:90px">
-      <button onclick="openCalc('i-discount',()=>{calcRealAmt();checkSaveBtn();})" style="border:1px solid var(--border);background:var(--bg);border-radius:8px;font-size:15px;cursor:pointer;padding:5px 8px;color:#a89880;flex-shrink:0">🧮</button>
-    </div>
     <div class="irow" id="i-real-row" style="background:#f0f7f4;display:none">
       <div class="ilbl" style="color:#5b7e6e;font-weight:700;font-size:13px">実質支出</div>
       <div class="ictrl" id="i-real-amt" style="color:#5b7e6e;font-weight:700;font-size:16px;text-align:right">¥0</div>
@@ -1137,7 +1125,7 @@ function openInputSheet(ds){
   try{renderDiscountSelects();renderAllowanceSelects();}catch(e){}
   const g=(id)=>document.getElementById(id);
   g('i-date').value=ds||(selDay||fmtDate(today));
-  g('i-title').value='';g('i-amt').value='';g('i-allowance').value='';g('i-discount').value='';g('i-memo').value='';g('i-group-under').value='';
+  g('i-title').value='';g('i-amt').value='';g('i-memo').value='';g('i-group-under').value='';
   g('i-real-row').style.display='none';
   resetSpecial();checkSaveBtn();
   g('sheet-scrim').classList.add('show');
@@ -1347,7 +1335,7 @@ function applyMaster(){
   ['bc-genre'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=gs.map(g=>`<option>${g}</option>`).join('');});
   ['bc-group-under','bce-group-under'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<option value="">なし（自動）</option>'+gs.map(g=>`<option value="${g}">${g}</option>`).join('');});
 }
-function calcRealAmt(){const base=parseInt(document.getElementById('i-amt').value)||0;const allowance=parseInt(document.getElementById('i-allowance').value)||0;const disc=parseInt(document.getElementById('i-discount').value)||0;const real=Math.max(base-disc,0);const row=document.getElementById('i-real-row'),disp=document.getElementById('i-real-amt');if((allowance>0||disc>0)&&base>0){row.style.display='flex';let parts=[];if(disc>0)parts.push(`差し引き¥${disc.toLocaleString()}`);if(allowance>0)parts.push(`内手当て¥${allowance.toLocaleString()}`);disp.textContent=`¥${real.toLocaleString()}（${parts.join('・')}）`;}else row.style.display='none';}
+function calcRealAmt(){const base=parseInt(document.getElementById('i-amt').value)||0;const allowance=0;const disc=0;const real=Math.max(base-disc,0);const row=document.getElementById('i-real-row'),disp=document.getElementById('i-real-amt');if((allowance>0||disc>0)&&base>0){row.style.display='flex';let parts=[];if(disc>0)parts.push(`差し引き¥${disc.toLocaleString()}`);if(allowance>0)parts.push(`内手当て¥${allowance.toLocaleString()}`);disp.textContent=`¥${real.toLocaleString()}（${parts.join('・')}）`;}else row.style.display='none';}
 function calcRecRealAmt(){const base=parseInt(document.getElementById('rec-amt').value)||0;const allowance=parseInt(document.getElementById('rec-allowance').value)||0;const disc=parseInt(document.getElementById('rec-discount').value)||0;const real=Math.max(base-disc,0);const row=document.getElementById('rec-real-row');if(row){if((allowance>0||disc>0)&&base>0){row.style.display='block';let parts=[];if(disc>0)parts.push(`差し引き¥${disc.toLocaleString()}`);if(allowance>0)parts.push(`内手当て¥${allowance.toLocaleString()}`);row.textContent=`実質 ¥${real.toLocaleString()}（${parts.join('・')}）`;}else row.style.display='none';}}
 let isSpecial=false;
 function toggleSpecial(){isSpecial=!isSpecial;document.getElementById('special-toggle').style.background=isSpecial?'#ff9500':'#d1d1d6';document.getElementById('special-knob').style.left=isSpecial?'20px':'2px';const lbl=document.getElementById('special-label');lbl.textContent=isSpecial?'予算に含めない（特別支出）':'予算に含める';lbl.style.color=isSpecial?'#ff9500':'#8e8e93';}
@@ -1377,13 +1365,12 @@ function saveRecord(){
   const genre=document.getElementById('i-genre').value,payment=document.getElementById('i-pay').value;
   const groupUnder=document.getElementById('i-group-under').value||null;
   const baseAmount=parseInt(document.getElementById('i-amt').value)||0;
-  const allowance=parseInt(document.getElementById('i-allowance').value)||0,allowanceType=document.getElementById('i-allowance-type').value||'';
-  const discount=parseInt(document.getElementById('i-discount').value)||0,discountType=document.getElementById('i-discount-type').value||'';
+  const allowance=0,allowanceType='',discount=0,discountType='';
   const memo=document.getElementById('i-memo').value.trim();
   if(!date||!title||!baseAmount){toast('日付・タイトル・金額は必須です');return;}
   records.push({date,title,genre,payment,amount:Math.max(baseAmount-discount,0),originalAmount:baseAmount,allowance,allowanceType,discount,discountType,memo,type:'out',special:isSpecial,groupUnder});
   sv('kk_records',records);
-  document.getElementById('i-title').value='';document.getElementById('i-amt').value='';document.getElementById('i-allowance').value='';document.getElementById('i-discount').value='';document.getElementById('i-memo').value='';document.getElementById('i-real-row').style.display='none';document.getElementById('save-btn').disabled=true;document.getElementById('save-btn').style.background='#c7c7cc';
+  document.getElementById('i-title').value='';document.getElementById('i-amt').value='';document.getElementById('i-memo').value='';document.getElementById('i-real-row').style.display='none';document.getElementById('save-btn').disabled=true;document.getElementById('save-btn').style.background='#c7c7cc';
   resetSpecial();closeInputSheet();toast('保存しました ✓');
   const savedYM=date.slice(0,7);
   if(ym(calY,calM)!==savedYM){const p=savedYM.split('-');calY=+p[0];calM=+p[1]-1;}
