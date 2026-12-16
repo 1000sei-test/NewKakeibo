@@ -803,47 +803,6 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text
     </div>
     <div class="fi-form"><div class="fi-form-row"><label>名前</label><input type="text" id="genre-new-name" placeholder="例: サウナ" oninput="checkGenreBtn()"></div><button class="fi-add-btn" id="genre-add-btn" onclick="addGenre()" disabled>追加する</button></div>
   </div>
-  <div class="sst">⚡ 一括入力カテゴリ設定</div>
-  <div class="scard">
-    <div class="fi-list" id="bulk-cat-list"></div>
-    <div id="bulk-cat-edit-form" style="display:none;border-top:1px solid var(--border);padding:14px;background:#f0f7f4">
-      <div style="font-size:13px;font-weight:700;color:#5b7e6e;margin-bottom:10px">✏️ カテゴリを編集</div>
-      <input type="hidden" id="bce-id">
-      <div class="fi-form-row"><label>名前</label><input type="text" id="bce-name"></div>
-      <div class="fi-form-row"><label>絵文字</label><input type="text" id="bce-emoji" maxlength="2" style="width:60px;flex:none"></div>
-      <div class="fi-form-row"><label>単価</label><input type="number" inputmode="numeric" pattern="[0-9]*" id="bce-price" placeholder="500" min="0"><button onclick="openCalc('bce-price')" style="border:1px solid var(--border);background:var(--card);border-radius:8px;font-size:15px;cursor:pointer;padding:5px 8px;color:#a89880;flex-shrink:0">🧮</button><span class="unit">円</span></div>
-      <div class="fi-form-row"><label>ジャンル</label><select id="bce-genre"></select></div>
-      <div class="fi-form-row"><label style="font-size:12px;color:var(--muted)">内訳の親（任意）</label><select id="bce-group-under" style="font-size:13px"></select></div>
-      <div class="fi-form-row"><label>支払い</label><select id="bce-pay"></select></div>
-      <div style="display:flex;gap:8px;margin-top:4px">
-        <button onclick="saveBulkCatEdit()" style="flex:1;padding:10px;background:#5b7e6e;color:#fff;border:none;border-radius:9px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">保存する</button>
-        <button onclick="closeBulkCatEditForm()" style="padding:10px 14px;background:#e5e5ea;color:var(--text);border:none;border-radius:9px;font-family:inherit;font-size:14px;cursor:pointer">閉じる</button>
-      </div>
-    </div>
-    <div class="fi-form">
-      <div class="fi-form-title">＋ カテゴリを追加</div>
-      <div class="fi-form-row"><label>名前</label><input type="text" id="bc-name" placeholder="例: 弁当代" oninput="checkBulkCatBtn()"></div>
-      <div class="fi-form-row"><label>絵文字</label><input type="text" id="bc-emoji" placeholder="例: 🍱" maxlength="2" style="width:60px;flex:none"></div>
-      <div class="fi-form-row"><label>単価</label><input type="number" inputmode="numeric" pattern="[0-9]*" id="bc-price" placeholder="500" min="0" oninput="checkBulkCatBtn()"><button onclick="openCalc('bc-price',checkBulkCatBtn)" style="border:1px solid var(--border);background:var(--card);border-radius:8px;font-size:15px;cursor:pointer;padding:5px 8px;color:#a89880;flex-shrink:0">🧮</button><span class="unit">円</span></div>
-      <div class="fi-form-row"><label>ジャンル</label><select id="bc-genre"></select></div>
-      <div class="fi-form-row"><label style="font-size:12px;color:var(--muted)">内訳の親（任意）</label><select id="bc-group-under" style="font-size:13px"></select></div>
-      <div class="fi-form-row"><label>支払い</label><select id="bc-pay"></select></div>
-      <button class="fi-add-btn" id="bc-btn" onclick="addBulkCat()" disabled>追加する</button>
-    </div>
-  </div>
-  <div class="sst">⚡ 一括入力</div>
-  <div class="scard" style="padding:14px">
-    <div style="margin-bottom:12px"><div style="font-size:12px;color:var(--muted);margin-bottom:8px">カテゴリを選択</div><div id="bm-cat-btns" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
-    <div id="bm-selected-info" style="display:none;background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px">
-      <div id="bm-sel-name" style="font-weight:700;font-size:15px;margin-bottom:2px"></div>
-      <div id="bm-sel-meta" style="color:var(--muted)"></div>
-      <div style="margin-top:8px"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">単価を変更</div><div style="display:flex;align-items:center;gap:6px"><input type="number" inputmode="numeric" pattern="[0-9]*" id="bm-price-override" min="0" style="flex:1;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:14px;background:var(--card);outline:none;min-width:0"><span style="font-size:13px;color:var(--muted);flex-shrink:0">円</span><button onclick="openCalc('bm-price-override')" style="border:1px solid var(--border);background:var(--card);border-radius:8px;font-size:16px;cursor:pointer;padding:6px 10px;color:#a89880;flex-shrink:0">🧮</button></div></div>
-    </div>
-    <div class="bento-mnav"><button class="bento-mnav-btn" id="bm-prev">◀</button><div class="bento-mnav-t" id="bm-title"></div><button class="bento-mnav-btn" id="bm-next">▶</button></div>
-    <div class="bcgrid" id="bm-grid"></div>
-    <div class="bcount" id="bm-cnt">0日 選択中</div>
-    <button class="breg" id="bm-reg-btn" onclick="registerBulk()" disabled style="background:#d4cfc8;cursor:default">選択した日に一括登録</button>
-  </div>
   <div class="sst">バックアップ</div>
   <div class="scard" style="padding:14px;display:flex;flex-direction:column;gap:10px">
     <div class="bk-hint" id="last-backup-hint">最後のバックアップ：まだありません</div>
@@ -874,6 +833,18 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text
     <div class="irow"><div class="ilbl" style="font-size:12px;color:var(--muted)">内訳の親（任意）</div><select class="ictrl" id="i-group-under" style="font-size:13px"></select></div>
     <div class="irow"><div class="ilbl">支払い</div><select class="ictrl" id="i-pay"></select></div>
     <div class="irow"><div class="ilbl">金額</div><input class="ictrl" type="number" inputmode="numeric" pattern="[0-9]*" id="i-amt" placeholder="0" min="0" oninput="calcRealAmt();checkSaveBtn()"><button onclick="openCalc('i-amt',()=>{calcRealAmt();checkSaveBtn();})" style="border:1px solid var(--border);background:var(--bg);border-radius:8px;font-size:15px;cursor:pointer;padding:5px 8px;color:#a89880;flex-shrink:0">🧮</button></div>
+    <div class="irow allowance-row">
+      <div class="ilbl" style="color:#4a70a8;font-size:13px">💼 手当て</div>
+      <select class="ictrl" id="i-allowance-type" style="color:#4a70a8;max-width:110px" onchange="calcRealAmt()"></select>
+      <input class="ictrl" type="number" inputmode="numeric" pattern="[0-9]*" id="i-allowance" placeholder="0" min="0" oninput="calcRealAmt();checkSaveBtn()" style="color:#4a70a8;max-width:90px">
+      <button onclick="openCalc('i-allowance',()=>{calcRealAmt();checkSaveBtn();})" style="border:1px solid var(--border);background:var(--bg);border-radius:8px;font-size:15px;cursor:pointer;padding:5px 8px;color:#a89880;flex-shrink:0">🧮</button>
+    </div>
+    <div class="irow deduction-row">
+      <div class="ilbl" style="color:#6a9e7a;font-size:13px">↩ 差し引き</div>
+      <select class="ictrl" id="i-discount-type" style="color:#6a9e7a;max-width:110px" onchange="calcRealAmt()"></select>
+      <input class="ictrl" type="number" inputmode="numeric" pattern="[0-9]*" id="i-discount" placeholder="0" min="0" oninput="calcRealAmt();checkSaveBtn()" style="color:#6a9e7a;max-width:90px">
+      <button onclick="openCalc('i-discount',()=>{calcRealAmt();checkSaveBtn();})" style="border:1px solid var(--border);background:var(--bg);border-radius:8px;font-size:15px;cursor:pointer;padding:5px 8px;color:#a89880;flex-shrink:0">🧮</button>
+    </div>
     <div class="irow" id="i-real-row" style="background:#f0f7f4;display:none">
       <div class="ilbl" style="color:#5b7e6e;font-weight:700;font-size:13px">実質支出</div>
       <div class="ictrl" id="i-real-amt" style="color:#5b7e6e;font-weight:700;font-size:16px;text-align:right">¥0</div>
@@ -912,7 +883,7 @@ let capLimits=safeLS('kk_cap_limits','{}');
 let fixed=safeLS('kk_fixed','[]');
 let master=safeLS('kk_master',JSON.stringify({payments:['現金','リクルート','Olive','PayPay'],genres:['食費','外食','趣味','旅行・観光','交通費','車','弁当代','日用品','医療','給与','その他'],cards:[],genreChildren:{}}));
 if(!master.genreChildren)master.genreChildren={};
-let bulkCats=safeLS('kk_bulkCats',JSON.stringify([{id:'bc_default',name:'弁当代',emoji:'🍱',price:500,genre:'弁当代',payment:'現金'}]));
+let bulkCats=safeLS('kk_bulkCats','[]'); // 一括入力UIは廃止。登録済みレコード(bulkCatId)・バックアップ互換のためデータのみ保持
 let selBulkId=bulkCats[0]?.id||null;
 // 月額変動固定費
 let mfDefs=safeLS('kk_mf_defs','[]');
@@ -956,8 +927,8 @@ let allowanceTypes=safeLS('kk_allowance_types',JSON.stringify([{id:'at1',name:'�
 let incomeCats=safeLS('kk_income_cats',JSON.stringify(['メルカリ','副業','フリーランス','せどり','投資','その他']));
 const expView='all';
 let expFixedView=safeLS('kk_fix_view','"var"');
-let calY,calM,anaY,anaM,annY,bmY,bmM;
-let bmSel=new Set(),selDay=null,anaSeg='m',ftab='m';
+let calY,calM,anaY,anaM,annY;
+let selDay=null,anaSeg='m',ftab='m';
 const today=new Date();
 const GC={'食費':'#ff6b35','弁当代':'#795548','固定費':'#af52de','外食':'#ff9800','趣味':'#00bcd4','旅行・観光':'#009688','交通費':'#2196f3','車':'#607d8b','医療':'#f44336','日用品':'#8bc34a','エンタメ':'#9c27b0','給与':'#34c759','その他':'#9e9e9e'};
 const GE={'食費':'🍙','弁当代':'🍱','固定費':'🔒','外食':'🍜','趣味':'🎮','旅行・観光':'✈️','交通費':'🚃','車':'🚗','医療':'💊','日用品':'🛒','エンタメ':'🎬','給与':'💰','その他':'📝'};
@@ -1044,7 +1015,6 @@ function init(){
   incY=today.getFullYear();incM=today.getMonth();incAnnY=today.getFullYear();
   invY=today.getFullYear();invM=today.getMonth();
   applyAutoContributions();
-  bmY=today.getFullYear();bmM=today.getMonth();
   ['fiy-month','modal-month'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');});
   const $=id=>document.getElementById(id);
   if($('hdr-prev'))$('hdr-prev').onclick=()=>{calM--;if(calM<0){calM=11;calY--;}renderCal()};
@@ -1053,8 +1023,6 @@ function init(){
   if($('ana-next'))$('ana-next').onclick=()=>{anaM++;if(anaM>11){anaM=0;anaY++;}renderM()};
   if($('ann-prev'))$('ann-prev').onclick=()=>{annY--;renderA()};
   if($('ann-next'))$('ann-next').onclick=()=>{annY++;renderA()};
-  if($('bm-prev'))$('bm-prev').onclick=()=>{bmM--;if(bmM<0){bmM=11;bmY--;}bmSel.clear();renderBmCal()};
-  if($('bm-next'))$('bm-next').onclick=()=>{bmM++;if(bmM>11){bmM=0;bmY++;}bmSel.clear();renderBmCal()};
   if($('sal-prev'))$('sal-prev').onclick=()=>{salM--;if(salM<0){salM=11;salY--;}renderSalaryPage()};
   if($('sal-next'))$('sal-next').onclick=()=>{salM++;if(salM>11){salM=0;salY++;}renderSalaryPage()};
   if($('sal-ann-prev'))$('sal-ann-prev').onclick=()=>{salAnnY--;renderSalAnnual()};
@@ -1070,7 +1038,7 @@ function init(){
   setupSwipeNav();
   applyMaster();autoRegFixed();renderCal();
   document.getElementById('i-date').value=fmtDate(today);
-  renderFixedLists();renderPayList();renderGenreList();renderBulkCatList();renderBulkCatBtns();renderBmCal();renderDiscountSelects();renderAllowanceSelects();renderMfDefList();renderIncomeCatSelect();renderIncomeCatList();
+  renderFixedLists();renderPayList();renderGenreList();renderDiscountSelects();renderAllowanceSelects();renderMfDefList();renderIncomeCatSelect();renderIncomeCatList();
 }
 
 function getActiveNavIds(){
@@ -1116,7 +1084,7 @@ function showPage(p){
     if(p==='ana'){anaY=today.getFullYear();anaM=today.getMonth();annY=today.getFullYear();invY=today.getFullYear();invM=today.getMonth();renderAna();}
     if(p==='salary'){salY=today.getFullYear();salM=today.getMonth();salAnnY=today.getFullYear();renderSalaryPage();}
     if(p==='income'){incY=today.getFullYear();incM=today.getMonth();incAnnY=today.getFullYear();renderIncomeCatSelect();renderIncomePage();}
-    if(p==='settings'){renderFixedLists();renderPayList();renderGenreList();renderDiscountTypeList();renderAllowanceTypeList();renderDiscountSelects();renderAllowanceSelects();renderSiLists();renderBulkCatList();renderBulkCatBtns();renderBmCal();applyMaster();renderMfDefList();renderIncomeCatList();renderBackupPanel();}
+    if(p==='settings'){renderFixedLists();renderPayList();renderGenreList();renderDiscountTypeList();renderAllowanceTypeList();renderDiscountSelects();renderAllowanceSelects();renderSiLists();applyMaster();renderMfDefList();renderIncomeCatList();renderBackupPanel();}
   }catch(e){console.error(e);}
 }
 
@@ -1125,7 +1093,7 @@ function openInputSheet(ds){
   try{renderDiscountSelects();renderAllowanceSelects();}catch(e){}
   const g=(id)=>document.getElementById(id);
   g('i-date').value=ds||(selDay||fmtDate(today));
-  g('i-title').value='';g('i-amt').value='';g('i-memo').value='';g('i-group-under').value='';
+  g('i-title').value='';g('i-amt').value='';g('i-allowance').value='';g('i-discount').value='';g('i-memo').value='';g('i-group-under').value='';
   g('i-real-row').style.display='none';
   resetSpecial();checkSaveBtn();
   g('sheet-scrim').classList.add('show');
@@ -1213,7 +1181,7 @@ function showDP(ds,d){
   document.getElementById('day-panel').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
-function delRec(i){if(!confirm('削除しますか？'))return;records.splice(i,1);sv('kk_records',records);renderCal();if(selDay)showDP(selDay,parseInt(selDay.split('-')[2]));if(document.getElementById('bm-grid'))renderBmCal();}
+function delRec(i){if(!confirm('削除しますか？'))return;records.splice(i,1);sv('kk_records',records);renderCal();if(selDay)showDP(selDay,parseInt(selDay.split('-')[2]));}
 function checkRecSaveBtn(){const date=document.getElementById('rec-date').value;const title=document.getElementById('rec-title').value.trim();const amt=parseInt(document.getElementById('rec-amt').value)||0;const ok=!!(date&&title&&amt>0);const btn=document.getElementById('rec-save-btn');if(!btn)return;btn.disabled=!ok;btn.style.background=ok?'#007aff':'#c7c7cc';}
 function openRecEdit(i){
   const r=records[i];if(!r)return;
@@ -1243,7 +1211,6 @@ function saveRecEdit(){
   if(!date||!title||!baseAmount){toast('日付・タイトル・金額は必須です');return;}
   records[i]={...records[i],date,title,amount:Math.max(baseAmount-discount,0),originalAmount:baseAmount,allowance,allowanceType,discount,discountType,genre,payment,memo,type:'out',special:isRecSpecial,groupUnder};
   sv('kk_records',records);closeRecModalDirect();renderCal();
-  if(document.getElementById('bm-grid'))renderBmCal();
   if(selDay===date)showDP(date,parseInt(date.split('-')[2]));else{document.getElementById('day-panel').style.display='none';selDay=null;}
   toast('更新しました ✓');
 }
@@ -1335,7 +1302,7 @@ function applyMaster(){
   ['bc-genre'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=gs.map(g=>`<option>${g}</option>`).join('');});
   ['bc-group-under','bce-group-under'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<option value="">なし（自動）</option>'+gs.map(g=>`<option value="${g}">${g}</option>`).join('');});
 }
-function calcRealAmt(){const base=parseInt(document.getElementById('i-amt').value)||0;const allowance=0;const disc=0;const real=Math.max(base-disc,0);const row=document.getElementById('i-real-row'),disp=document.getElementById('i-real-amt');if((allowance>0||disc>0)&&base>0){row.style.display='flex';let parts=[];if(disc>0)parts.push(`差し引き¥${disc.toLocaleString()}`);if(allowance>0)parts.push(`内手当て¥${allowance.toLocaleString()}`);disp.textContent=`¥${real.toLocaleString()}（${parts.join('・')}）`;}else row.style.display='none';}
+function calcRealAmt(){const base=parseInt(document.getElementById('i-amt').value)||0;const allowance=parseInt(document.getElementById('i-allowance').value)||0;const disc=parseInt(document.getElementById('i-discount').value)||0;const real=Math.max(base-disc,0);const row=document.getElementById('i-real-row'),disp=document.getElementById('i-real-amt');if((allowance>0||disc>0)&&base>0){row.style.display='flex';let parts=[];if(disc>0)parts.push(`差し引き¥${disc.toLocaleString()}`);if(allowance>0)parts.push(`内手当て¥${allowance.toLocaleString()}`);disp.textContent=`¥${real.toLocaleString()}（${parts.join('・')}）`;}else row.style.display='none';}
 function calcRecRealAmt(){const base=parseInt(document.getElementById('rec-amt').value)||0;const allowance=parseInt(document.getElementById('rec-allowance').value)||0;const disc=parseInt(document.getElementById('rec-discount').value)||0;const real=Math.max(base-disc,0);const row=document.getElementById('rec-real-row');if(row){if((allowance>0||disc>0)&&base>0){row.style.display='block';let parts=[];if(disc>0)parts.push(`差し引き¥${disc.toLocaleString()}`);if(allowance>0)parts.push(`内手当て¥${allowance.toLocaleString()}`);row.textContent=`実質 ¥${real.toLocaleString()}（${parts.join('・')}）`;}else row.style.display='none';}}
 let isSpecial=false;
 function toggleSpecial(){isSpecial=!isSpecial;document.getElementById('special-toggle').style.background=isSpecial?'#ff9500':'#d1d1d6';document.getElementById('special-knob').style.left=isSpecial?'20px':'2px';const lbl=document.getElementById('special-label');lbl.textContent=isSpecial?'予算に含めない（特別支出）':'予算に含める';lbl.style.color=isSpecial?'#ff9500':'#8e8e93';}
@@ -1359,18 +1326,18 @@ function toggleBudgetForm(){
   if(icon)icon.textContent=open?'▲':'▼';
 }
 function checkBudgetBtn(){const val=parseInt(document.getElementById('b-inp').value)||0;const btn=document.getElementById('budget-save-btn');const ok=val>0;btn.disabled=!ok;btn.style.background=ok?'#007aff':'#c7c7cc';btn.style.cursor=ok?'pointer':'default';}
-function checkBulkCatBtn(){const ok=!!(document.getElementById('bc-name').value.trim()&&(parseInt(document.getElementById('bc-price').value)||0)>0);const btn=document.getElementById('bc-btn');btn.disabled=!ok;btn.style.background=ok?'#007aff':'#c7c7cc';}
 function saveRecord(){
   const date=document.getElementById('i-date').value,title=document.getElementById('i-title').value.trim();
   const genre=document.getElementById('i-genre').value,payment=document.getElementById('i-pay').value;
   const groupUnder=document.getElementById('i-group-under').value||null;
   const baseAmount=parseInt(document.getElementById('i-amt').value)||0;
-  const allowance=0,allowanceType='',discount=0,discountType='';
+  const allowance=parseInt(document.getElementById('i-allowance').value)||0,allowanceType=document.getElementById('i-allowance-type').value||'';
+  const discount=parseInt(document.getElementById('i-discount').value)||0,discountType=document.getElementById('i-discount-type').value||'';
   const memo=document.getElementById('i-memo').value.trim();
   if(!date||!title||!baseAmount){toast('日付・タイトル・金額は必須です');return;}
   records.push({date,title,genre,payment,amount:Math.max(baseAmount-discount,0),originalAmount:baseAmount,allowance,allowanceType,discount,discountType,memo,type:'out',special:isSpecial,groupUnder});
   sv('kk_records',records);
-  document.getElementById('i-title').value='';document.getElementById('i-amt').value='';document.getElementById('i-memo').value='';document.getElementById('i-real-row').style.display='none';document.getElementById('save-btn').disabled=true;document.getElementById('save-btn').style.background='#c7c7cc';
+  document.getElementById('i-title').value='';document.getElementById('i-amt').value='';document.getElementById('i-allowance').value='';document.getElementById('i-discount').value='';document.getElementById('i-memo').value='';document.getElementById('i-real-row').style.display='none';document.getElementById('save-btn').disabled=true;document.getElementById('save-btn').style.background='#c7c7cc';
   resetSpecial();closeInputSheet();toast('保存しました ✓');
   const savedYM=date.slice(0,7);
   if(ym(calY,calM)!==savedYM){const p=savedYM.split('-');calY=+p[0];calM=+p[1]-1;}
@@ -1940,25 +1907,6 @@ function checkGenreBtn(){const ok=!!document.getElementById('genre-new-name').va
 function addGenre(){const name=document.getElementById('genre-new-name').value.trim();if(!name)return;if(master.genres.includes(name)){toast('すでに存在します');return;}master.genres.push(name);sv('kk_master',master);applyMaster();renderGenreList();document.getElementById('genre-new-name').value='';checkGenreBtn();toast('追加しました ✓');}
 function delGenre(i){if(!confirm(`「${master.genres[i]}」を削除しますか？`))return;master.genres.splice(i,1);sv('kk_master',master);applyMaster();renderGenreList();toast('削除しました');}
 function editGenre(i){const name=prompt('ジャンル名を変更',master.genres[i]);if(!name||!name.trim())return;master.genres[i]=name.trim();sv('kk_master',master);applyMaster();renderGenreList();toast('更新しました ✓');}
-function renderBulkCatList(){const el=document.getElementById('bulk-cat-list');if(!el)return;if(bulkCats.length===0){el.innerHTML='<div class="fi-empty">カテゴリが未登録です</div>';return;}el.innerHTML=bulkCats.map(c=>`<div class="fi-item"><div class="fi-left"><div class="fi-name">${c.emoji} ${c.name}</div><div class="fi-meta">¥${c.price.toLocaleString()} ・ ${c.genre} ・ ${c.payment}</div></div><button class="fi-edit" onclick="editBulkCat('${c.id}')">編集</button><button class="fi-del" onclick="delBulkCat('${c.id}')">✕</button></div>`).join('');}
-function addBulkCat(){const name=document.getElementById('bc-name').value.trim();const emoji=document.getElementById('bc-emoji').value.trim()||'📦';const price=parseInt(document.getElementById('bc-price').value)||0;const genre=document.getElementById('bc-genre').value;const payment=document.getElementById('bc-pay').value;const groupUnder=document.getElementById('bc-group-under').value||null;if(!name||!price){toast('名前と単価は必須です');return;}const cat={id:uid(),name,emoji,price,genre,payment,groupUnder};bulkCats.push(cat);sv('kk_bulkCats',bulkCats);document.getElementById('bc-name').value='';document.getElementById('bc-emoji').value='';document.getElementById('bc-price').value='';document.getElementById('bc-group-under').value='';document.getElementById('bc-btn').disabled=true;document.getElementById('bc-btn').style.background='#c7c7cc';if(!selBulkId)selBulkId=cat.id;renderBulkCatList();renderBulkCatBtns();toast('カテゴリを追加しました ✓');}
-function delBulkCat(id){if(!confirm('削除しますか？'))return;bulkCats=bulkCats.filter(c=>c.id!==id);sv('kk_bulkCats',bulkCats);if(selBulkId===id)selBulkId=bulkCats[0]?.id||null;renderBulkCatList();renderBulkCatBtns();renderBmCal();toast('削除しました');}
-function editBulkCat(id){const c=bulkCats.find(x=>x.id===id);if(!c)return;document.getElementById('bce-id').value=id;document.getElementById('bce-name').value=c.name;document.getElementById('bce-emoji').value=c.emoji||'';document.getElementById('bce-price').value=c.price;document.getElementById('bce-genre').innerHTML=master.genres.map(g=>`<option>${g}</option>`).join('');document.getElementById('bce-group-under').innerHTML='<option value="">なし（自動）</option>'+master.genres.map(g=>`<option value="${g}">${g}</option>`).join('');document.getElementById('bce-pay').innerHTML=master.payments.map(p=>`<option>${p}</option>`).join('');document.getElementById('bce-genre').value=c.genre;document.getElementById('bce-group-under').value=c.groupUnder||'';document.getElementById('bce-pay').value=c.payment;document.getElementById('bulk-cat-edit-form').style.display='block';document.getElementById('bulk-cat-edit-form').scrollIntoView({behavior:'smooth',block:'nearest'});}
-function saveBulkCatEdit(){const id=document.getElementById('bce-id').value;const c=bulkCats.find(x=>x.id===id);if(!c)return;c.name=document.getElementById('bce-name').value.trim()||c.name;c.emoji=document.getElementById('bce-emoji').value.trim()||c.emoji;c.price=parseInt(document.getElementById('bce-price').value)||c.price;c.genre=document.getElementById('bce-genre').value;const newGroupUnder=document.getElementById('bce-group-under').value||null;c.groupUnder=newGroupUnder;c.payment=document.getElementById('bce-pay').value;records.forEach(r=>{if(r.bulkCatId===id)r.groupUnder=newGroupUnder;});sv('kk_records',records);sv('kk_bulkCats',bulkCats);closeBulkCatEditForm();renderBulkCatList();renderBulkCatBtns();toast('更新しました ✓');}
-function closeBulkCatEditForm(){document.getElementById('bulk-cat-edit-form').style.display='none';}
-function renderBulkCatBtns(){const wrap=document.getElementById('bm-cat-btns');if(!wrap)return;if(bulkCats.length===0){wrap.innerHTML='<div style="font-size:13px;color:var(--muted)">カテゴリを上の設定から追加してください</div>';document.getElementById('bm-selected-info').style.display='none';return;}wrap.innerHTML=bulkCats.map(c=>{const isActive=c.id===selBulkId;return `<button onclick="selectBulkCat('${c.id}')" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;border:2px solid ${isActive?'var(--accent)':'var(--border)'};background:${isActive?'var(--accent)':'var(--card)'};color:${isActive?'#fff':'var(--text)'};font-family:inherit;font-size:14px;font-weight:${isActive?700:400};cursor:pointer"><span>${c.emoji}</span><span>${c.name}</span></button>`;}).join('');updateBulkInfoPanel();}
-function selectBulkCat(id){selBulkId=id;bmSel.clear();renderBulkCatBtns();renderBmCal();updateBulkRegBtn();}
-function updateBulkInfoPanel(){const info=document.getElementById('bm-selected-info');if(!selBulkId||bulkCats.length===0){info.style.display='none';return;}const c=bulkCats.find(x=>x.id===selBulkId);if(!c){info.style.display='none';return;}info.style.display='block';document.getElementById('bm-sel-name').textContent=c.emoji+' '+c.name;document.getElementById('bm-sel-meta').textContent='デフォルト ¥'+c.price.toLocaleString()+' ・ '+c.genre+' ・ '+c.payment;document.getElementById('bm-price-override').placeholder=c.price;document.getElementById('bm-price-override').value='';}
-function updateBulkRegBtn(){const btn=document.getElementById('bm-reg-btn');if(!btn)return;const cat=bulkCats.find(c=>c.id===selBulkId);const ok=!!(cat&&bmSel.size>0);btn.disabled=!ok;btn.style.background=ok?'var(--accent)':'#d4cfc8';btn.style.cursor=ok?'pointer':'default';if(cat)btn.textContent=ok?`${cat.emoji} ${cat.name}を一括登録（${bmSel.size}日）`:`${cat.emoji} ${cat.name}を一括登録`;}
-function renderBmCal(){document.getElementById('bm-title').textContent=bmY+'年 '+(bmM+1)+'月';const days=['日','月','火','水','木','金','土'];let h=days.map((d,i)=>`<div class="bch ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');const first=new Date(bmY,bmM,1).getDay(),last=new Date(bmY,bmM+1,0).getDate();for(let i=0;i<first;i++)h+=`<div class="bcd empty"></div>`;const cat=bulkCats.find(c=>c.id===selBulkId);for(let d=1;d<=last;d++){const ds=ym(bmY,bmM)+'-'+pad(d),dow=new Date(bmY,bmM,d).getDay();const isT=bmY===today.getFullYear()&&bmM===today.getMonth()&&d===today.getDate();const isSel=bmSel.has(ds);const isReg=cat?records.some(r=>r.date===ds&&r.bulkCatId===cat.id):false;h+=`<div class="bcd ${dow===0&&!isSel?'sunD':''} ${dow===6&&!isSel?'satD':''} ${isSel?'sel':''} ${isReg&&!isSel?'reg':''} ${isT?'tod':''}" onclick="togBm('${ds}')">${d}</div>`;}document.getElementById('bm-grid').innerHTML=h;document.getElementById('bm-cnt').textContent=bmSel.size+'日 選択中';updateBulkRegBtn();}
-function togBm(ds){
-  const cat=bulkCats.find(c=>c.id===selBulkId);
-  const idx=cat?records.findIndex(r=>r.date===ds&&r.bulkCatId===cat.id):-1;
-  if(idx>-1){openRecEdit(idx);return;}
-  if(bmSel.has(ds))bmSel.delete(ds);else bmSel.add(ds);
-  renderBmCal();
-}
-function registerBulk(){if(!selBulkId){toast('カテゴリを選んでください');return;}const cat=bulkCats.find(c=>c.id===selBulkId);if(!cat||bmSel.size===0){toast('日付を選択してください');return;}const overridePrice=parseInt(document.getElementById('bm-price-override').value)||0;const price=overridePrice||cat.price;bmSel.forEach(ds=>records.push({date:ds,title:cat.name,genre:cat.genre,payment:cat.payment,amount:price,memo:'一括登録',type:'out',bulkCatId:cat.id,groupUnder:cat.groupUnder||null}));sv('kk_records',records);bmSel.clear();renderBmCal();toast(cat.emoji+' 一括登録しました ✓');}
 function setSiTab(t){siTab=t;document.getElementById('sitab-inc').classList.toggle('active',t==='inc');document.getElementById('sitab-ded').classList.toggle('active',t==='ded');document.getElementById('si-inc-wrap').style.display=t==='inc'?'block':'none';document.getElementById('si-ded-wrap').style.display=t==='ded'?'block':'none';}
 function renderSiLists(){['inc','ded'].forEach(type=>{const el=document.getElementById(`si-${type}-list`);if(!el)return;const items=salItems.filter(s=>s.type===type);if(!items.length){el.innerHTML=`<div class="fi-empty">${type==='inc'?'支給':'控除'}項目がありません</div>`;return;}el.innerHTML=items.map((s,i)=>`<div class="fi-item"><div style="display:flex;flex-direction:column;gap:2px;margin-right:6px"><button onclick="moveSalItem('${s.id}',-1)" style="border:none;background:none;font-size:13px;cursor:pointer;color:${i===0?'#ddd':'#a89880'};padding:0;line-height:1" ${i===0?'disabled':''}>▲</button><button onclick="moveSalItem('${s.id}',1)" style="border:none;background:none;font-size:13px;cursor:pointer;color:${i===items.length-1?'#ddd':'#a89880'};padding:0;line-height:1" ${i===items.length-1?'disabled':''}>▼</button></div><div class="fi-left"><div class="fi-name">${nl2br(s.name)}</div>${s.addToNet?'<div class="fi-meta">実質手取りに加算</div>':''}${s.isBonus?'<div class="fi-meta" style="color:#007aff">🎁 賞与にかかる控除</div>':''}</div><button class="fi-edit" onclick="editSalItem('${s.id}')">編集</button><button class="fi-del" onclick="delSalItem('${s.id}')">✕</button></div>`).join('');});}
 function checkSiBtn(type){const name=document.getElementById(`si-${type}-name`).value.trim();const btn=document.getElementById(`si-${type}-btn`);btn.disabled=!name;btn.style.background=name?'var(--accent)':'#d4cfc8';}
@@ -2297,7 +2245,7 @@ async function importData(e){
 
     saveAllData();
     selBulkId=bulkCats[0]?.id||null;
-    applyMaster();renderCal();renderFixedLists();renderBulkCatList();renderBulkCatBtns();
+    applyMaster();renderCal();renderFixedLists();
     renderIncomeCatSelect();renderIncomeCatList();renderMfDefList();renderSiLists();
     renderBackupPanel();updateBackupBar();
     toast('復元しました ✓');
@@ -2328,7 +2276,7 @@ if(window.visualViewport){
   });
 }
 /* iOSでキーボード開閉後にWKWebViewの表示領域がズレて上部に隙間ができる問題への対策 */
-const APP_VERSION='2026-09-29-15'; // 変更のたびにこの値を書き換える(バナー表示のトリガー)
+const APP_VERSION='2026-09-29-16'; // 変更のたびにこの値を書き換える(バナー表示のトリガー)
 function showUpdateBanner(){
   const bar=document.getElementById('update-bar');if(!bar)return;
   bar.hidden=false;
