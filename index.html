@@ -1889,7 +1889,20 @@ function renderPayList(){const el=document.getElementById('pay-list');if(!el)ret
 function checkPayBtn(){const ok=!!document.getElementById('pay-new-name').value.trim();const btn=document.getElementById('pay-add-btn');btn.disabled=!ok;btn.style.background=ok?'#007aff':'#c7c7cc';}
 function addPayment(){const name=document.getElementById('pay-new-name').value.trim();if(!name)return;if(master.payments.includes(name)){toast('すでに存在します');return;}master.payments.push(name);sv('kk_master',master);applyMaster();renderPayList();document.getElementById('pay-new-name').value='';checkPayBtn();toast('追加しました ✓');}
 function delPayment(i){if(!confirm(`「${master.payments[i]}」を削除しますか？`))return;master.payments.splice(i,1);sv('kk_master',master);applyMaster();renderPayList();toast('削除しました');}
-function editPayment(i){const name=prompt('支払い方法名を変更',master.payments[i]);if(!name||!name.trim())return;master.payments[i]=name.trim();sv('kk_master',master);applyMaster();renderPayList();toast('更新しました ✓');}
+function editPayment(i){
+  const old=master.payments[i];
+  const name=prompt('支払い方法名を変更',old);
+  if(!name||!name.trim())return;
+  const nn=name.trim();
+  if(nn===old)return;
+  if(master.payments.includes(nn)){toast('すでに存在します');return;}
+  master.payments[i]=nn;
+  let n=0;
+  [records,fixed,mfDefs,fixedExtras,bulkCats].forEach(arr=>arr.forEach(x=>{if(x.payment===old){x.payment=nn;n++;}}));
+  sv('kk_master',master);sv('kk_records',records);sv('kk_fixed',fixed);sv('kk_mf_defs',mfDefs);sv('kk_fixed_extra',fixedExtras);sv('kk_bulkCats',bulkCats);
+  applyMaster();renderPayList();renderFixedLists();try{renderCal();}catch(e){}
+  toast('更新しました ✓（既存'+n+'件も変更）');
+}
 function renderIncomeCatSelect(){const el=document.getElementById('inc-cat');if(!el)return;const prev=el.value;el.innerHTML=incomeCats.map(c=>`<option>${c}</option>`).join('');if(prev&&incomeCats.includes(prev))el.value=prev;}
 function renderIncomeCatList(){const el=document.getElementById('income-cat-list');if(!el)return;if(!incomeCats.length){el.innerHTML='<div class="fi-empty">収入カテゴリが未登録です</div>';return;}el.innerHTML=incomeCats.map((c,i)=>`<div class="fi-item"><div style="display:flex;flex-direction:column;gap:2px;margin-right:6px"><button onclick="moveIncomeCat(${i},-1)" style="border:none;background:none;font-size:14px;cursor:pointer;color:${i===0?'#ddd':'#a89880'};padding:0;line-height:1" ${i===0?'disabled':''}>▲</button><button onclick="moveIncomeCat(${i},1)" style="border:none;background:none;font-size:14px;cursor:pointer;color:${i===incomeCats.length-1?'#ddd':'#a89880'};padding:0;line-height:1" ${i===incomeCats.length-1?'disabled':''}>▼</button></div><div class="fi-left"><div class="fi-name">${c}</div></div><button class="fi-edit" onclick="editIncomeCat(${i})">編集</button><button class="fi-del" onclick="delIncomeCat(${i})">✕</button></div>`).join('');}
 function checkIncomeCatBtn(){const ok=!!document.getElementById('income-cat-new-name').value.trim();const btn=document.getElementById('income-cat-add-btn');btn.disabled=!ok;btn.style.background=ok?'#007aff':'#c7c7cc';}
@@ -2276,7 +2289,7 @@ if(window.visualViewport){
   });
 }
 /* iOSでキーボード開閉後にWKWebViewの表示領域がズレて上部に隙間ができる問題への対策 */
-const APP_VERSION='2026-09-29-16'; // 変更のたびにこの値を書き換える(バナー表示のトリガー)
+const APP_VERSION='2026-09-29-17'; // 変更のたびにこの値を書き換える(バナー表示のトリガー)
 function showUpdateBanner(){
   const bar=document.getElementById('update-bar');if(!bar)return;
   bar.hidden=false;
